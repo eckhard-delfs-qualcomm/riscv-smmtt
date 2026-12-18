@@ -1,2 +1,17 @@
 *.pdf
 /build/
+# Generated diagram and math images (asciidoctor-diagram, asciidoctor-mathematical);
+# regenerated on every build, never committed.
+/images/
+/src/images/
+# Local Antora preview tooling (see package.json)
+/node_modules/
+/.cache/
+# Cover logo staged out of the docs-resources submodule by the content-source gate
+/modules/ROOT/images/risc-v_logo.svg
+# GitHub Pages build artifacts (scripts/build-pages-site.sh): the playbook it
+# derives from antora-playbook.yml. Regenerated on every build.
+/antora-pages-playbook.yml
+# Vale style packages, downloaded into StylesPath by `vale sync` at lint time
+# (see .vale.ini). Fetched on every run, never committed.
+/.github/styles/

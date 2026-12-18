@@ -68,6 +68,7 @@ ifneq ($(SKIP_DOCKER),true)
 	DOCKER_QUOTE := "
 endif
 
+SRC_DIR := src
 BUILD_DIR := build
 
 DOCS_PDF := $(DOCS:%.adoc=%.pdf)
@@ -90,11 +91,12 @@ OPTIONS := --trace \
            --failure-level=ERROR
 REQUIRES := --require=asciidoctor-bibtex \
             --require=asciidoctor-diagram \
-            --require=asciidoctor-mathematical
+            --require=asciidoctor-mathematical \
+            --require=./scripts/cross-page-xrefs.rb
 
 DOCS_RESOURCES_CONFIG := docs-resources/global-config.adoc
 
-.PHONY: all build clean build-container build-no-container build-docs check-docs-resources
+.PHONY: all build clean build-container build-no-container build-docs stamp-antora check-docs-resources
 
 all: build
 
@@ -115,6 +117,13 @@ check-docs-resources:
 		fi; \
 	fi
 
+# Stamp antora.yml with the current VERSION/DATE so the Antora HTML site version
+# stays in EXACT lockstep with the ARC PDF (both derive from release-info.sh /
+# the git tag). Run at release time -- e.g. `make stamp-antora VERSION=v0.8`.
+# No Docker needed; edits antora.yml in place and must be committed.
+stamp-antora:
+	./scripts/stamp-antora-version.sh "$(VERSION)" "$(DATE)"
+
 build-docs: check-docs-resources $(DOCS_PDF) $(DOCS_HTML)
 
 # ARC-compliant PDF name: <basename>-v<version>-<YYYYMMDD>.pdf, so every build
@@ -126,6 +135,8 @@ ARC_PDF = $(1)-v$(VERSION_NUM)-$(DATE_STAMP).pdf
 # <latest>-<sha> (release-info.sh), so its filename carries the sha and is a dev
 # artifact. Report that honestly rather than asserting compliance it lacks.
 ARC_EXACT := $(if $(findstring -,$(VERSION)),,yes)
+
+vpath %.adoc $(SRC_DIR)
 
 # AsciiDoctor writes the ARC name itself (-o is resolved relative to -D), rather
 # than the build renaming build/<basename>.pdf afterwards. Inside the container
